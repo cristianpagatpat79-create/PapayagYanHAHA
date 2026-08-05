@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papayag Yan HAHHAHA</title>
+<style>
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #1a1a2e;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    margin: 0;
+  }
+ .box {
+    text-align: center;
+    color: white;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  h1 {
+    font-size: 2.5em;
+    margin-top: 100px;
+  }
+  button {
+    font-size: 20px;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    position: absolute;
+    transition: 0.15s ease-out;
+  }
+  #yesBtn {
+    background: #4CAF50;
+    color: white;
+    left: calc(50% - 120px);
+    top: 50%;
+  }
+  #yesBtn:hover {
+    transform: scale(1.1);
+  }
+  #noBtn {
+    background: #f44336;
+    color: white;
+    left: calc(50% + 20px);
+    top: 50%;
+  }
+  #result {
+    margin-top: 30px;
+    display: none;
+    position: absolute;
+    width: 100%;
+    top: 40%;
+  }
+  #result img {
+    width: 250px;
+    border-radius: 15px;
+    margin-top: 15px;
+  }
+  #result h2 {
+    color: #4CAF50;
+    font-size: 2em;
+  }
+  #finalState {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  #finalState h2 {
+    color: #4CAF50;
+    font-size: 2.8em;
+    margin-bottom: 15px;
+  }
+  #finalState img {
+    width: 280px;
+    border-radius: 15px;
+  }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>Gawa tayo Sampo Bby</h1>
+    <button id="yesBtn">Cgeh</button>
+    <button id="noBtn">Bawal</button>
+
+    <div id="result">
+      <h2>Paldo 😏</h2>
+      <img src="c:\Users\Cristian\OneDrive\Desktop\KJ\Smirk.webp" alt="meme">
+    </div>
+
+    <div id="finalState">
+      <h2>PALDO 😏</h2>
+      <img src="c:\Users\Cristian\OneDrive\Desktop\KJ\Smirk.webp" alt="paldo smirk photo">
+    </div>
+  </div>
+
+<script>
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const result = document.getElementById('result');
+  const finalState = document.getElementById('finalState');
+  const pageTitle = document.querySelector('.box h1');
+  const box = document.querySelector('.box');
+
+  function teleportButton(event) {
+    const boxRect = box.getBoundingClientRect();
+    const buttonRect = noBtn.getBoundingClientRect();
+    const margin = 20;
+    const maxX = Math.max(margin, boxRect.width - buttonRect.width - margin);
+    const maxY = Math.max(margin, boxRect.height - buttonRect.height - margin);
+
+    let randomX = Math.floor(Math.random() * maxX);
+    let randomY = Math.floor(Math.random() * maxY);
+
+    if (event && event.clientX) {
+      const pointerX = event.clientX;
+      const pointerY = event.clientY;
+      const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+      const buttonCenterY = buttonRect.top + buttonRect.height / 2;
+
+      const distance = Math.hypot(pointerX - buttonCenterX, pointerY - buttonCenterY);
+      if (distance < 120) {
+        randomX = Math.floor(Math.random() * maxX);
+        randomY = Math.floor(Math.random() * maxY);
+      }
+    }
+
+    noBtn.style.left = `${randomX}px`;
+    noBtn.style.top = `${randomY}px`;
+  }
+
+  yesBtn.addEventListener('click', () => {
+    result.style.display = 'none';
+    pageTitle.style.display = 'none';
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+    finalState.style.display = 'flex';
+  });
+
+  noBtn.addEventListener('mouseenter', teleportButton);
+  noBtn.addEventListener('mousemove', teleportButton);
+  noBtn.addEventListener('touchstart', teleportButton, { passive: true });
+</script>
+</body>
+</html>
