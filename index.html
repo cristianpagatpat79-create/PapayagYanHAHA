@@ -57,11 +57,6 @@
     width: 100%;
     top: 40%;
   }
-  #result img {
-    width: 250px;
-    border-radius: 15px;
-    margin-top: 15px;
-  }
   #result h2 {
     color: #4CAF50;
     font-size: 2em;
@@ -74,15 +69,85 @@
     justify-content: center;
     align-items: center;
     text-align: center;
+    padding: 20px;
   }
   #finalState h2 {
     color: #4CAF50;
     font-size: 2.8em;
     margin-bottom: 15px;
   }
-  #finalState img {
-    width: 280px;
-    border-radius: 15px;
+  #signatureBox {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #4CAF50;
+    border-radius: 12px;
+    padding: 15px;
+    max-width: 360px;
+    width: 100%;
+  }
+  #controlsBox {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #4CAF50;
+    border-radius: 12px;
+    padding: 15px;
+    max-width: 360px;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  #copyProofBtn,
+  #proceedBtn {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #4CAF50;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #proceedBtn {
+    margin-top: 24px;
+  }
+  #proofText {
+    margin-top: 12px;
+    color: white;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #finalConsent {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    flex-direction: column;
+  }
+  #finalConsent p {
+    color: white;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0;
+  }
+  .highlightWord {
+    color: #4CAF50;
+    font-weight: bold;
+    background: rgba(255,255,255,0.08);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  #signaturePreview {
+    margin-top: 20px;
+    width: min(320px, 80vw);
+    height: 120px;
+    background: white;
+    border-radius: 10px;
+    border: 2px solid #4CAF50;
   }
 </style>
 </head>
@@ -91,12 +156,30 @@
     <h1>Gawa tayo Sampo Bby</h1>
     <button id="yesBtn">Cgeh</button>
     <button id="noBtn">Bawal</button>
-    <div id="finalState">
-      <h2>PALDO 😏<br> Wala ng bawian</h2>
-  </div>
+
+    <div id="result">
+      <h2>Wala ng bawian Ahh<br>perma ka dto HAHAHA</h2>
+    </div>
 
     <div id="finalState">
-      <h2>PALDO 😏<br> Wala ng bawian</h2>
+      <h2>Wala ng bawian Ahh<br>perma ka dto HAHAHA</h2>
+      <div id="signatureBox">
+        <canvas id="signaturePad" width="320" height="140"></canvas>
+      </div>
+      <div id="controlsBox">
+        <button id="copyProofBtn">Copy Proof</button>
+        <button id="proceedBtn">Proceed</button>
+        <p id="proofText">This happened with my consent.</p>
+      </div>
+    </div>
+
+    <div id="finalConsent">
+      <p>
+        <span class="highlightWord">Paldo 😏</span> <br> <br>       
+        The document was formally presented to him as an official request, clearly outlining the matter that required his approval. By affixing his signature, he acknowledged the contents of the paper and validated its authenticity, thereby granting formal consent to proceed with the intended action.<br> <br> Lovingly ur Magiging ASAWA
+      </p>
+      <img id="signaturePreview" alt="Signature preview">
+    </div>
   </div>
 
 <script>
@@ -106,6 +189,74 @@
   const finalState = document.getElementById('finalState');
   const pageTitle = document.querySelector('.box h1');
   const box = document.querySelector('.box');
+  const signaturePad = document.getElementById('signaturePad');
+  const copyProofBtn = document.getElementById('copyProofBtn');
+  const proceedBtn = document.getElementById('proceedBtn');
+  const proofText = document.getElementById('proofText');
+  const finalConsent = document.getElementById('finalConsent');
+  const signaturePreview = document.getElementById('signaturePreview');
+  const ctx = signaturePad.getContext('2d');
+  let drawing = false;
+
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1a1a2e';
+
+  function startDrawing(event) {
+    drawing = true;
+    const point = event.touches ? event.touches[0] : event;
+    ctx.beginPath();
+    ctx.moveTo(point.clientX - signaturePad.getBoundingClientRect().left, point.clientY - signaturePad.getBoundingClientRect().top);
+  }
+
+  function draw(event) {
+    if (!drawing) return;
+    const point = event.touches ? event.touches[0] : event;
+    const rect = signaturePad.getBoundingClientRect();
+    ctx.lineTo(point.clientX - rect.left, point.clientY - rect.top);
+    ctx.stroke();
+  }
+
+  function stopDrawing() {
+    drawing = false;
+    ctx.beginPath();
+  }
+
+  signaturePad.addEventListener('pointerdown', startDrawing);
+  signaturePad.addEventListener('pointermove', draw);
+  signaturePad.addEventListener('pointerup', stopDrawing);
+  signaturePad.addEventListener('pointerleave', stopDrawing);
+  signaturePad.addEventListener('touchstart', startDrawing, { passive: true });
+  signaturePad.addEventListener('touchmove', draw, { passive: true });
+  signaturePad.addEventListener('touchend', stopDrawing);
+
+  copyProofBtn.addEventListener('click', async () => {
+    const proofMessage = 'This happened with my consent. Signature proof attached.';
+    const canvasBlob = await new Promise((resolve) => {
+      signaturePad.toBlob(resolve, 'image/png');
+    });
+
+    try {
+      if (navigator.clipboard && window.ClipboardItem && canvasBlob) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': canvasBlob })
+        ]);
+      }
+      await navigator.clipboard.writeText(proofMessage);
+      proofText.textContent = 'Proof copied: ' + proofMessage;
+    } catch {
+      proofText.textContent = 'Proof ready: ' + proofMessage;
+    }
+  });
+
+  proceedBtn.addEventListener('click', () => {
+    pageTitle.style.display = 'none';
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+    finalState.style.display = 'none';
+    signaturePreview.src = signaturePad.toDataURL('image/png');
+    finalConsent.style.display = 'flex';
+  });
 
   function teleportButton(event) {
     const boxRect = box.getBoundingClientRect();
